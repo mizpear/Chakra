@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>チャクラ自己感情診断</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Zen+Kaku+Gothic+New:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --c1: #e05d5d; --c2: #e07d3c; --c3: #d4a017; --c4: #4caf75;
+    --c5: #4aabcf; --c6: #4a5fcf; --c7: #9b5fcf;
+    --bg: #0d0d14; --surface: #14141f; --surface2: #1c1c2e;
+    --text: #e8e4f0; --text2: #9990b8; --accent: #9b5fcf;
+    --border: rgba(155,95,207,0.2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== BACKGROUND EFFECT ===== */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(155,95,207,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(74,171,207,0.06) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    position: relative; z-index: 10;
+    padding: 48px 24px 32px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-label {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+    font-family: 'Noto Serif JP', serif;
+  }
+  h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(22px, 5vw, 38px);
+    font-weight: 300; letter-spacing: 2px;
+    background: linear-gradient(135deg, #e8e4f0 30%, #9b5fcf 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.4; margin-bottom: 12px;
+  }
+  .subtitle { color: var(--text2); font-size: 14px; letter-spacing: 1px; }
+
+  /* ===== NAVIGATION ===== */
+  .tabs {
+    display: flex; justify-content: center; gap: 4px;
+    padding: 20px 24px 0; position: relative; z-index: 10;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 10px 20px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text2); cursor: pointer; font-size: 13px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    transition: all .2s;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: rgba(155,95,207,0.2); color: var(--text);
+    border-color: var(--accent);
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .page { display: none; padding: 32px 24px 80px; max-width: 800px; margin: 0 auto; position: relative; z-index: 1; }
+  .page.active { display: block; }
+
+  /* ===== NAME INPUT ===== */
+  .name-section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; margin-bottom: 32px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .name-section label { color: var(--text2); font-size: 14px; white-space: nowrap; }
+  .name-input {
+    flex: 1; min-width: 200px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px; color: var(--text);
+    font-size: 16px; font-family: 'Zen Kaku Gothic New', sans-serif;
+    outline: none; transition: border-color .2s;
+  }
+  .name-input:focus { border-color: var(--accent); }
+
+  /* ===== CHAKRA SECTION ===== */
+  .chakra-section {
+    background: var(--surface); border-radius: 12px;
+    border: 1px solid var(--border); margin-bottom: 20px; overflow: hidden;
+    transition: transform .2s;
+  }
+  .chakra-header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 24px; cursor: pointer;
+    border-bottom: 1px solid transparent; transition: background .2s;
+  }
+  .chakra-header:hover { background: rgba(255,255,255,0.03); }
+  .chakra-dot {
+    width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+    box-shadow: 0 0 10px currentColor;
+  }
+  .chakra-name { font-size: 15px; font-weight: 700; }
+  .chakra-theme { font-size: 12px; color: var(--text2); margin-left: auto; }
+  .chakra-score-badge {
+    font-size: 12px; padding: 3px 10px; border-radius: 20px;
+    background: rgba(255,255,255,0.08); margin-left: 8px;
+  }
+  .chakra-items { padding: 8px 24px 20px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+    cursor: pointer; transition: background .15s; border-radius: 6px;
+    padding-left: 4px; padding-right: 4px;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item:hover { background: rgba(255,255,255,0.03); }
+  .check-item input[type="checkbox"] { display: none; }
+  .custom-check {
+    width: 20px; height: 20px; border-radius: 4px; flex-shrink: 0;
+    border: 2px solid var(--border); margin-top: 1px; transition: all .2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .check-item.checked .custom-check {
+    background: var(--accent); border-color: var(--accent);
+  }
+  .check-item.checked .custom-check::after { content: '✓'; color: white; font-size: 12px; font-weight: bold; }
+  .check-text { font-size: 14px; line-height: 1.6; color: var(--text2); transition: color .2s; }
+  .check-item.checked .check-text { color: var(--text); }
+
+  /* ===== SUBMIT BTN ===== */
+  .submit-wrap { text-align: center; margin-top: 40px; }
+  .btn-primary {
+    background: linear-gradient(135deg, #7b3fcf, #4a5fcf);
+    border: none; color: white; padding: 16px 48px; border-radius: 50px;
+    font-size: 16px; font-family: 'Zen Kaku Gothic New', sans-serif;
+    cursor: pointer; letter-spacing: 2px;
+    box-shadow: 0 4px 24px rgba(123,63,207,0.4);
+    transition: all .3s; position: relative; overflow: hidden;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, #9b5fcf, #4aabcf);
+    opacity: 0; transition: opacity .3s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(123,63,207,0.6); }
+  .btn-primary:hover::before { opacity: 1; }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  /* ===== RESULT PAGE ===== */
+  .result-header { text-align: center; margin-bottom: 40px; }
+  .result-name { font-family: 'Noto Serif JP', serif; font-size: 24px; font-weight: 300; margin-bottom: 8px; }
+  .result-date { color: var(--text2); font-size: 13px; }
+
+  /* ===== RADAR CHART ===== */
+  .radar-container {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px; margin-bottom: 32px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .radar-title { font-family: 'Noto Serif JP', serif; font-size: 16px; margin-bottom: 24px; color: var(--text2); letter-spacing: 2px; }
+  canvas { max-width: 100%; }
+
+  /* ===== SCORE BARS ===== */
+  .scores-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px; margin-bottom: 32px;
+  }
+  .score-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+  }
+  .score-card-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .score-card-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .score-card-name { font-size: 14px; font-weight: 700; }
+  .score-card-theme { font-size: 11px; color: var(--text2); margin-left: auto; }
+  .score-num { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  .score-bar-bg { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+  .score-bar-fill { height: 100%; border-radius: 3px; transition: width 1s cubic-bezier(0.22,1,0.36,1); }
+  .score-comment { font-size: 12px; color: var(--text2); margin-top: 10px; line-height: 1.5; }
+
+  /* ===== ADVICE SECTION ===== */
+  .advice-section {
+    background: linear-gradient(135deg, rgba(155,95,207,0.08), rgba(74,171,207,0.08));
+    border: 1px solid var(--border); border-radius: 12px; padding: 28px;
+    margin-bottom: 32px;
+  }
+  .advice-title { font-family: 'Noto Serif JP', serif; font-size: 16px; margin-bottom: 16px; }
+  .advice-item { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; line-height: 1.7; }
+  .advice-item:last-child { border-bottom: none; }
+  .advice-chakra-tag {
+    display: inline-block; font-size: 11px; padding: 2px 8px;
+    border-radius: 20px; margin-right: 8px; margin-bottom: 4px;
+  }
+
+  /* ===== SAVE BTN ===== */
+  .save-btn {
+    background: rgba(155,95,207,0.2); border: 1px solid var(--accent);
+    color: var(--text); padding: 12px 32px; border-radius: 8px;
+    font-size: 14px; cursor: pointer; font-family: 'Zen Kaku Gothic New', sans-serif;
+    transition: all .2s; margin: 8px;
+  }
+  .save-btn:hover { background: rgba(155,95,207,0.3); }
+  .save-msg { font-size: 13px; color: #4caf75; margin-top: 8px; text-align: center; }
+
+  /* ===== ADMIN PAGE ===== */
+  .admin-section { margin-bottom: 32px; }
+  .admin-section h2 { font-family: 'Noto Serif JP', serif; font-size: 20px; margin-bottom: 20px; font-weight: 300; letter-spacing: 2px; }
+  .admin-empty { color: var(--text2); text-align: center; padding: 40px; font-size: 14px; }
+  .record-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px; margin-bottom: 12px;
+    transition: transform .2s, border-color .2s; cursor: pointer;
+  }
+  .record-card:hover { transform: translateX(4px); border-color: var(--accent); }
+  .record-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+  .record-name-date { display: flex; flex-direction: column; gap: 4px; }
+  .record-name { font-size: 16px; font-weight: 700; }
+  .record-date { font-size: 12px; color: var(--text2); }
+  .mini-bars { display: flex; gap: 4px; align-items: flex-end; height: 40px; }
+  .mini-bar { width: 16px; border-radius: 3px 3px 0 0; transition: height .5s; opacity: 0.9; }
+  .delete-btn {
+    background: rgba(224,93,93,0.1); border: 1px solid rgba(224,93,93,0.3);
+    color: #e05d5d; padding: 6px 14px; border-radius: 6px; cursor: pointer;
+    font-size: 12px; transition: all .2s;
+  }
+  .delete-btn:hover { background: rgba(224,93,93,0.25); }
+  .export-btn {
+    background: rgba(76,175,117,0.15); border: 1px solid rgba(76,175,117,0.3);
+    color: #4caf75; padding: 12px 28px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-family: 'Zen Kaku Gothic New', sans-serif; transition: all .2s;
+  }
+  .export-btn:hover { background: rgba(76,175,117,0.25); }
+  .clear-all-btn {
+    background: rgba(224,93,93,0.1); border: 1px solid rgba(224,93,93,0.2);
+    color: #e05d5d; padding: 12px 28px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-family: 'Zen Kaku Gothic New', sans-serif; transition: all .2s; margin-left: 8px;
+  }
+  .clear-all-btn:hover { background: rgba(224,93,93,0.2); }
+
+  /* ===== PASSWORD MODAL ===== */
+  .pw-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(10,10,18,0.92);
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(8px);
+  }
+  .pw-overlay.hidden { display: none; }
+  .pw-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 40px 32px; width: 100%; max-width: 360px;
+    text-align: center; box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+  }
+  .pw-icon { font-size: 36px; margin-bottom: 16px; }
+  .pw-title { font-family: 'Noto Serif JP', serif; font-size: 18px; margin-bottom: 8px; }
+  .pw-sub { color: var(--text2); font-size: 13px; margin-bottom: 24px; }
+  .pw-input {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px; color: var(--text);
+    font-size: 18px; font-family: 'Zen Kaku Gothic New', sans-serif;
+    text-align: center; letter-spacing: 4px; outline: none;
+    transition: border-color .2s; margin-bottom: 16px;
+  }
+  .pw-input:focus { border-color: var(--accent); }
+  .pw-btn {
+    width: 100%; background: linear-gradient(135deg, #7b3fcf, #4a5fcf);
+    border: none; color: white; padding: 14px; border-radius: 8px;
+    font-size: 15px; font-family: 'Zen Kaku Gothic New', sans-serif;
+    cursor: pointer; letter-spacing: 1px; transition: opacity .2s;
+  }
+  .pw-btn:hover { opacity: 0.85; }
+  .pw-error { color: #e05d5d; font-size: 13px; margin-top: 12px; min-height: 18px; }
+
+  /* ===== ADMIN DETAIL ===== */
+  .admin-detail { display: none; }
+  .admin-detail.active { display: block; }
+  .back-btn {
+    background: none; border: 1px solid var(--border); color: var(--text2);
+    padding: 8px 20px; border-radius: 6px; cursor: pointer;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 13px;
+    margin-bottom: 24px; transition: all .2s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  .progress-section { margin-bottom: 32px; }
+  .progress-section h3 { font-family: 'Noto Serif JP', serif; font-size: 15px; color: var(--text2); margin-bottom: 16px; letter-spacing: 1px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .tabs { padding: 16px 16px 0; }
+    .tab-btn { padding: 8px 14px; font-size: 12px; }
+    .page { padding: 24px 16px 60px; }
+    .scores-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PASSWORD MODAL -->
+<div class="pw-overlay hidden" id="pwOverlay">
+  <div class="pw-box">
+    <div class="pw-icon">🔐</div>
+    <div class="pw-title">管理パネル</div>
+    <div class="pw-sub">アクセスにはパスワードが必要です</div>
+    <input class="pw-input" id="pwInput" type="password" placeholder="••••••••"
+      onkeydown="if(event.key==='Enter') checkPassword()">
+    <button class="pw-btn" onclick="checkPassword()">ログイン</button>
+    <div class="pw-error" id="pwError"></div>
+  </div>
+</div>
+
+<header>
+  <div class="header-label">CIE Theory | Chakra Integration</div>
+  <h1>チャクラ診断</h1>
+  <p class="subtitle">7つのチャクラから、今のあなたの意識の現在地を読み解く</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="showPage('diagnosis')">📝 診断する</button>
+  <button class="tab-btn" onclick="showPage('result')" id="resultTab" style="display:none">📊 結果を見る</button>
+  <button class="tab-btn" onclick="requirePassword()">🗂 管理パネル</button>
+</nav>
+
+<!-- DIAGNOSIS PAGE -->
+<div class="page active" id="diagnosisPage">
+  <div class="name-section">
+    <label>お名前（ニックネーム可）</label>
+    <input class="name-input" id="nameInput" type="text" placeholder="例：さくらさん">
+  </div>
+  <div id="checklistContainer"></div>
+  <div class="submit-wrap">
+    <button class="btn-primary" onclick="submitDiagnosis()"><span>✨ 診断結果を見る</span></button>
+  </div>
+</div>
+
+<!-- RESULT PAGE -->
+<div class="page" id="resultPage">
+  <div class="result-header">
+    <div class="result-name" id="resultName"></div>
+    <div class="result-date" id="resultDate"></div>
+  </div>
+  <div class="radar-container">
+    <div class="radar-title">チャクラバランスレーダーチャート</div>
+    <canvas id="radarCanvas" width="400" height="400"></canvas>
+  </div>
+  <div class="scores-grid" id="scoresGrid"></div>
+  <div class="advice-section" id="adviceSection"></div>
+  <div style="text-align:center; margin-top: 24px;">
+    <button class="save-btn" onclick="saveResult()">💾 結果を保存する</button>
+    <button class="save-btn" onclick="showPage('diagnosis')">🔄 もう一度診断する</button>
+    <div class="save-msg" id="saveMsg"></div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div class="page" id="adminPage">
+  <div id="adminList">
+    <div class="admin-section">
+      <h2>📂 保存された診断結果</h2>
+      <div id="recordsList"></div>
+    </div>
+    <div style="margin-top: 24px;">
+      <button class="export-btn" onclick="exportCSV()">📥 CSVエクスポート</button>
+      <button class="clear-all-btn" onclick="clearAll()">🗑 全データ削除</button>
+    </div>
+  </div>
+  <div id="adminDetail" class="admin-detail">
+    <button class="back-btn" onclick="backToList()">← 一覧に戻る</button>
+    <div id="adminDetailContent"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const CHAKRAS = [
+  {
+    id: 1, num: '第1', emoji: '🔴', name: 'ルートチャクラ',
+    theme: '安全・基盤・生命力', color: '#e05d5d',
+    items: [
+      '未来への不安が拭えない',
+      'お金の不安が常にある',
+      '家や仕事など、生きる土台が安定していない',
+      '変化に強い不安や抵抗を感じる',
+      '地に足がついていない感覚がある',
+      '睡眠が浅い、眠れないことが多い',
+      '身体がいつも緊張している',
+      '"安心"という感覚がわからない',
+      '自分は守られていないと感じる',
+      'スピードを出す・焦るクセがある',
+    ]
+  },
+  {
+    id: 2, num: '第2', emoji: '🟠', name: 'セイクラルチャクラ',
+    theme: '感情・創造・喜び', color: '#e07d3c',
+    items: [
+      '感情を感じるのが怖い・難しい',
+      'イライラ・悲しみを抑え込んでしまう',
+      '泣くことを許せない、恥ずかしいと感じる',
+      '「楽しむ」ことにブレーキがかかる',
+      '人間関係での依存・執着がやめられない',
+      '我慢ばかりして自己犠牲が多い',
+      '感情を素直に表現できない',
+      '自分に"快"を与えるのが下手',
+      '何かに依存しがちである',
+      '感情に素直になれる人を見るとイラつく',
+    ]
+  },
+  {
+    id: 3, num: '第3', emoji: '🟡', name: 'ソーラープレクサス',
+    theme: '自信・意志・自立', color: '#d4a017',
+    items: [
+      '自信がない、自己否定が強い',
+      '他人の評価が気になって仕方ない',
+      '行動が続かず、すぐ挫折する',
+      '他人と比べて劣等感を感じる',
+      '「頑張らなきゃ」が止められない',
+      '完璧にやらないと意味がないと感じる',
+      '決断力がなく、すぐ人に相談する',
+      '自分を責めるクセがある',
+      '優劣や上下関係に敏感',
+      '「私は何をしたいのか」が分からない',
+    ]
+  },
+  {
+    id: 4, num: '第4', emoji: '💚', name: 'ハートチャクラ',
+    theme: '愛・共感・自己受容', color: '#4caf75',
+    items: [
+      '自分を愛せない、認められない',
+      '人の目や評価を気にして生きている',
+      '愛されたい気持ちが強すぎて苦しい',
+      '過去の人間関係の傷が癒えていない',
+      '人と深く関わるのが怖い',
+      '誰にも本当の自分を見せられない',
+      '与えるのは得意だが、受け取るのが苦手',
+      '自分に厳しく、他人にも厳しい',
+      '頑張っているのに報われないと感じる',
+      '「本当の自分」を出すと嫌われそう',
+    ]
+  },
+  {
+    id: 5, num: '第5', emoji: '💙', name: 'スロートチャクラ',
+    theme: '表現・コミュニケーション', color: '#4aabcf',
+    items: [
+      '言いたいことが言えず、後悔する',
+      'SNSや人前での発信が怖い',
+      '人に合わせて本音を飲み込むことが多い',
+      '意見を伝えると嫌われる気がする',
+      '伝えたいことがあるのに言葉にならない',
+      '表現すると恥をかく気がする',
+      '「どうせ伝わらない」と諦めがち',
+      '感情を言葉にするのが難しい',
+      '自分の考えや価値観に自信がない',
+      '話したあとは「言いすぎたかな」と後悔する',
+    ]
+  },
+  {
+    id: 6, num: '第6', emoji: '💜', name: 'サードアイチャクラ',
+    theme: '直感・洞察・ビジョン', color: '#4a5fcf',
+    items: [
+      '頭で考えすぎて直感を無視する',
+      '情報を取りすぎて混乱する',
+      '自分の人生のビジョンが見えない',
+      '過去の出来事を何度も反芻してしまう',
+      '最悪の未来ばかり想像して不安になる',
+      '判断力が弱く、すぐ迷う',
+      '自分を俯瞰する視点が持てない',
+      '内面を見つめるとザワザワする',
+      '精神的な疲れが抜けにくい',
+      '常に「何かを探している」感覚がある',
+    ]
+  },
+  {
+    id: 7, num: '第7', emoji: '⚪', name: 'クラウンチャクラ',
+    theme: '魂・霊性・宇宙意識', color: '#9b5fcf',
+    items: [
+      '「何のために生きているのか」が分からない',
+      '孤独感・虚無感がある',
+      '使命・天命という言葉に拒否感がある',
+      '深い意味や目的を見出せず空虚',
+      '生きているだけでは意味がないと感じる',
+      '自然や美しさに感動できない',
+      '「上とのつながり」を感じたことがない',
+      '孤立感や疎外感が日常的にある',
+      '「なんで私だけ？」という思考がある',
+      'すべてが無意味に思える瞬間がある',
+    ]
+  }
+];
+
+const ADVICE = [
+  { threshold: 70, text: 'よく機能しています。この状態を維持することが大切です。定期的な内観を続けましょう。' },
+  { threshold: 50, text: '少し疲れが溜まっています。意識的に休息と自己ケアの時間を作ってみてください。' },
+  { threshold: 30, text: 'ここに注目が必要です。このチャクラに関連する感情を紙に書き出すワークから始めましょう。' },
+  { threshold: 0, text: '深いケアが必要なエリアです。専門のセッションや丁寧なインナーチャイルドワークをお勧めします。' }
+];
+
+// ============================================================
+// STORAGE
+// ============================================================
+const STORAGE_KEY = 'chakra_results_v2';
+
+function getRecords() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch { return []; }
+}
+
+function saveRecord(record) {
+  const records = getRecords();
+  records.unshift(record);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
+
+function deleteRecord(id) {
+  const records = getRecords().filter(r => r.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
+
+// ============================================================
+// BUILD CHECKLIST
+// ============================================================
+function buildChecklist() {
+  const container = document.getElementById('checklistContainer');
+  container.innerHTML = CHAKRAS.map(chakra => `
+    <div class="chakra-section" id="section_${chakra.id}">
+      <div class="chakra-header" onclick="toggleSection(${chakra.id})">
+        <div class="chakra-dot" style="background:${chakra.color}; color:${chakra.color}"></div>
+        <div>
+          <div class="chakra-name">${chakra.emoji} ${chakra.num} ${chakra.name}</div>
+        </div>
+        <div class="chakra-theme">${chakra.theme}</div>
+        <div class="chakra-score-badge" id="badge_${chakra.id}">0/${chakra.items.length}</div>
+      </div>
+      <div class="chakra-items" id="items_${chakra.id}">
+        ${chakra.items.map((item, i) => `
+          <label class="check-item" id="item_${chakra.id}_${i}" onclick="toggleCheck(${chakra.id}, ${i})">
+            <input type="checkbox" id="cb_${chakra.id}_${i}">
+            <div class="custom-check" id="cc_${chakra.id}_${i}"></div>
+            <span class="check-text">${item}</span>
+          </label>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleSection(id) {
+  const items = document.getElementById(`items_${id}`);
+  items.style.display = items.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleCheck(chakraId, index) {
+  const cb = document.getElementById(`cb_${chakraId}_${index}`);
+  const item = document.getElementById(`item_${chakraId}_${index}`);
+  cb.checked = !cb.checked;
+  item.classList.toggle('checked', cb.checked);
+  updateBadge(chakraId);
+}
+
+function updateBadge(chakraId) {
+  const chakra = CHAKRAS.find(c => c.id === chakraId);
+  let count = 0;
+  for (let i = 0; i < chakra.items.length; i++) {
+    if (document.getElementById(`cb_${chakraId}_${i}`)?.checked) count++;
+  }
+  document.getElementById(`badge_${chakraId}`).textContent = `${count}/${chakra.items.length}`;
+}
+
+// ============================================================
+// CALCULATE SCORES
+// ============================================================
+function calcScores() {
+  return CHAKRAS.map(chakra => {
+    let checked = 0;
+    for (let i = 0; i < chakra.items.length; i++) {
+      if (document.getElementById(`cb_${chakra.id}_${i}`)?.checked) checked++;
+    }
+    // Score = inverted: more checked = lower score (more blocks)
+    const score = Math.round((1 - checked / chakra.items.length) * 100);
+    return { ...chakra, score, checked, total: chakra.items.length };
+  });
+}
+
+// ============================================================
+// SUBMIT
+// ============================================================
+let currentScores = null;
+
+function submitDiagnosis() {
+  const name = document.getElementById('nameInput').value.trim() || '匿名さん';
+  currentScores = calcScores();
+  
+  // Set header
+  document.getElementById('resultName').textContent = `${name} の診断結果`;
+  document.getElementById('resultDate').textContent = new Date().toLocaleDateString('ja-JP', {year:'numeric',month:'long',day:'numeric'});
+
+  // Draw radar
+  setTimeout(() => drawRadar(currentScores), 100);
+  
+  // Score cards
+  renderScoreCards(currentScores);
+  
+  // Advice
+  renderAdvice(currentScores, name);
+
+  // Show result tab
+  document.getElementById('resultTab').style.display = '';
+  showPage('result');
+}
+
+// ============================================================
+// RADAR CHART
+// ============================================================
+function drawRadar(scores) {
+  const canvas = document.getElementById('radarCanvas');
+  const ctx = canvas.getContext('2d');
+  const size = Math.min(canvas.width, canvas.height);
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const maxR = size * 0.38;
+  const n = scores.length;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const angleStep = (Math.PI * 2) / n;
+  const startAngle = -Math.PI / 2;
+
+  // Grid rings
+  [20, 40, 60, 80, 100].forEach(pct => {
+    const r = maxR * pct / 100;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const angle = startAngle + i * angleStep;
+      const x = cx + r * Math.cos(angle);
+      const y = cy + r * Math.sin(angle);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // pct label
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    ctx.font = '10px sans-serif';
+    ctx.fillText(pct, cx + r - 4, cy + 12);
+  });
+
+  // Axes
+  for (let i = 0; i < n; i++) {
+    const angle = startAngle + i * angleStep;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + maxR * Math.cos(angle), cy + maxR * Math.sin(angle));
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // Filled area (animated)
+  let progress = 0;
+  const animate = () => {
+    progress = Math.min(1, progress + 0.06);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Re-draw grid
+    [20, 40, 60, 80, 100].forEach(pct => {
+      const r = maxR * pct / 100;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const angle = startAngle + i * angleStep;
+        const x = cx + r * Math.cos(angle);
+        const y = cy + r * Math.sin(angle);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.font = '10px sans-serif';
+      ctx.fillText(pct, cx + r - 4, cy + 12);
+    });
+
+    for (let i = 0; i < n; i++) {
+      const angle = startAngle + i * angleStep;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + maxR * Math.cos(angle), cy + maxR * Math.sin(angle));
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Fill
+    ctx.beginPath();
+    scores.forEach((s, i) => {
+      const angle = startAngle + i * angleStep;
+      const r = maxR * (s.score / 100) * progress;
+      const x = cx + r * Math.cos(angle);
+      const y = cy + r * Math.sin(angle);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+    grad.addColorStop(0, 'rgba(155,95,207,0.35)');
+    grad.addColorStop(1, 'rgba(74,171,207,0.15)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(155,95,207,0.7)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Dots
+    scores.forEach((s, i) => {
+      const angle = startAngle + i * angleStep;
+      const r = maxR * (s.score / 100) * progress;
+      const x = cx + r * Math.cos(angle);
+      const y = cy + r * Math.sin(angle);
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = s.color;
+      ctx.fill();
+    });
+
+    // Labels
+    const labelR = maxR + 36;
+    scores.forEach((s, i) => {
+      const angle = startAngle + i * angleStep;
+      const x = cx + labelR * Math.cos(angle);
+      const y = cy + labelR * Math.sin(angle);
+      ctx.fillStyle = s.color;
+      ctx.font = `bold 12px "Zen Kaku Gothic New", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(s.num, x, y);
+    });
+
+    if (progress < 1) requestAnimationFrame(animate);
+  };
+  animate();
+}
+
+// ============================================================
+// SCORE CARDS
+// ============================================================
+function getAdviceText(score) {
+  return ADVICE.find(a => score >= a.threshold)?.text || ADVICE[ADVICE.length-1].text;
+}
+
+function renderScoreCards(scores) {
+  const grid = document.getElementById('scoresGrid');
+  grid.innerHTML = scores.map(s => `
+    <div class="score-card">
+      <div class="score-card-header">
+        <div class="score-card-dot" style="background:${s.color}"></div>
+        <div class="score-card-name">${s.emoji} ${s.num} ${s.name}</div>
+        <div class="score-card-theme">${s.theme}</div>
+      </div>
+      <div class="score-num" style="color:${s.color}">${s.score}<span style="font-size:14px;color:var(--text2)">pt</span></div>
+      <div class="score-bar-bg">
+        <div class="score-bar-fill" style="width:${s.score}%; background:${s.color}"></div>
+      </div>
+      <div class="score-comment">${getAdviceText(s.score)}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// ADVICE SECTION
+// ============================================================
+function renderAdvice(scores, name) {
+  const sorted = [...scores].sort((a,b) => a.score - b.score);
+  const weakest = sorted.slice(0, 2);
+  const strongest = sorted.slice(-1)[0];
+
+  const section = document.getElementById('adviceSection');
+  section.innerHTML = `
+    <div class="advice-title">✨ ${name} へのメッセージ</div>
+    <div class="advice-item">
+      <span class="advice-chakra-tag" style="background:rgba(155,95,207,0.2);color:#c890f0">総合スコア</span>
+      あなたの平均チャクラスコアは <strong>${Math.round(scores.reduce((a,s) => a+s.score, 0) / scores.length)}pt</strong> です。
+    </div>
+    ${weakest.map(s => `
+    <div class="advice-item">
+      <span class="advice-chakra-tag" style="background:rgba(224,93,93,0.15);color:#ff9090">注目エリア</span>
+      <strong style="color:${s.color}">${s.emoji} ${s.num} ${s.name}</strong>（${s.score}pt）— ${s.theme}の領域で浄化が必要なサインがあります。
+    </div>`).join('')}
+    <div class="advice-item">
+      <span class="advice-chakra-tag" style="background:rgba(76,175,117,0.15);color:#7fdfa0">強みエリア</span>
+      <strong style="color:${strongest.color}">${strongest.emoji} ${strongest.num} ${strongest.name}</strong>（${strongest.score}pt）— この領域はよく機能しています。ここを土台にしていきましょう。
+    </div>
+  `;
+}
+
+// ============================================================
+// SAVE / ADMIN
+// ============================================================
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzvCBZ0PJa0vRG1Mz0-r0hmH2xtRozAkNljqUR4GBMuSJbjsEWIJu9GUdnvkzpiLhN-qw/exec';
+
+async function saveResult() {
+  if (!currentScores) return;
+  const name = document.getElementById('nameInput').value.trim() || '匿名さん';
+  const record = {
+    id: Date.now(),
+    name,
+    date: new Date().toISOString(),
+    scores: currentScores.map(s => ({ id: s.id, num: s.num, name: s.name, color: s.color, theme: s.theme, score: s.score }))
+  };
+
+  // ローカルにも保存
+  saveRecord(record);
+
+  // Googleスプレッドシートに送信
+  const saveMsg = document.getElementById('saveMsg');
+  saveMsg.style.color = '#9990b8';
+  saveMsg.textContent = '📤 送信中...';
+
+  try {
+    await fetch(GAS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, scores: record.scores })
+    });
+    saveMsg.style.color = '#4caf75';
+    saveMsg.textContent = '✅ 保存しました！スプレッドシートにも記録されました。';
+  } catch (err) {
+    saveMsg.style.color = '#e07d3c';
+    saveMsg.textContent = '⚠️ ローカルには保存しました（オンライン送信に失敗しました）';
+  }
+
+  setTimeout(() => saveMsg.textContent = '', 4000);
+}
+
+// ============================================================
+// ADMIN PANEL
+// ============================================================
+function renderAdmin() {
+  const records = getRecords();
+  const list = document.getElementById('recordsList');
+  if (records.length === 0) {
+    list.innerHTML = '<div class="admin-empty">まだ保存されたデータがありません</div>';
+    return;
+  }
+  list.innerHTML = records.map(r => {
+    const avg = Math.round(r.scores.reduce((a,s) => a+s.score, 0) / r.scores.length);
+    const dateStr = new Date(r.date).toLocaleDateString('ja-JP', {year:'numeric',month:'short',day:'numeric'});
+    const bars = r.scores.map(s => `<div class="mini-bar" style="height:${s.score*0.36}px; background:${s.color}" title="${s.num}: ${s.score}pt"></div>`).join('');
+    return `
+      <div class="record-card" onclick="showAdminDetail(${r.id})">
+        <div class="record-card-top">
+          <div class="record-name-date">
+            <div class="record-name">${r.name}</div>
+            <div class="record-date">📅 ${dateStr} ／ 平均 ${avg}pt</div>
+          </div>
+          <div class="mini-bars">${bars}</div>
+          <button class="delete-btn" onclick="event.stopPropagation(); deleteAndRefresh(${r.id})">削除</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function deleteAndRefresh(id) {
+  if (!confirm('この記録を削除しますか？')) return;
+  deleteRecord(id);
+  renderAdmin();
+}
+
+function clearAll() {
+  if (!confirm('全データを削除しますか？元に戻せません。')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  renderAdmin();
+}
+
+function showAdminDetail(id) {
+  const record = getRecords().find(r => r.id === id);
+  if (!record) return;
+
+  const dateStr = new Date(record.date).toLocaleDateString('ja-JP', {year:'numeric',month:'long',day:'numeric'});
+  const content = document.getElementById('adminDetailContent');
+  content.innerHTML = `
+    <div class="result-header">
+      <div class="result-name">${record.name} の診断結果</div>
+      <div class="result-date">${dateStr}</div>
+    </div>
+    <div class="radar-container">
+      <div class="radar-title">チャクラバランス</div>
+      <canvas id="adminRadar" width="400" height="400"></canvas>
+    </div>
+    <div class="scores-grid">
+      ${record.scores.map(s => `
+        <div class="score-card">
+          <div class="score-card-header">
+            <div class="score-card-dot" style="background:${s.color}"></div>
+            <div class="score-card-name">${s.num} ${s.name}</div>
+            <div class="score-card-theme">${s.theme}</div>
+          </div>
+          <div class="score-num" style="color:${s.color}">${s.score}<span style="font-size:14px;color:var(--text2)">pt</span></div>
+          <div class="score-bar-bg">
+            <div class="score-bar-fill" style="width:${s.score}%; background:${s.color}"></div>
+          </div>
+          <div class="score-comment">${getAdviceText(s.score)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  document.getElementById('adminList').style.display = 'none';
+  document.getElementById('adminDetail').classList.add('active');
+
+  setTimeout(() => drawRadarFromScores('adminRadar', record.scores), 100);
+}
+
+function drawRadarFromScores(canvasId, scores) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const size = Math.min(canvas.width, canvas.height);
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const maxR = size * 0.38;
+  const n = scores.length;
+  const angleStep = (Math.PI * 2) / n;
+  const startAngle = -Math.PI / 2;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  [20, 40, 60, 80, 100].forEach(pct => {
+    const r = maxR * pct / 100;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const angle = startAngle + i * angleStep;
+      const x = cx + r * Math.cos(angle); const y = cy + r * Math.sin(angle);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.font = '10px sans-serif';
+    ctx.fillText(pct, cx + r - 4, cy + 12);
+  });
+
+  for (let i = 0; i < n; i++) {
+    const angle = startAngle + i * angleStep;
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + maxR * Math.cos(angle), cy + maxR * Math.sin(angle));
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  ctx.beginPath();
+  scores.forEach((s, i) => {
+    const angle = startAngle + i * angleStep;
+    const r = maxR * s.score / 100;
+    const x = cx + r * Math.cos(angle); const y = cy + r * Math.sin(angle);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+  grad.addColorStop(0, 'rgba(155,95,207,0.35)');
+  grad.addColorStop(1, 'rgba(74,171,207,0.15)');
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.strokeStyle = 'rgba(155,95,207,0.7)'; ctx.lineWidth = 2; ctx.stroke();
+
+  scores.forEach((s, i) => {
+    const angle = startAngle + i * angleStep;
+    const r = maxR * s.score / 100;
+    const x = cx + r * Math.cos(angle); const y = cy + r * Math.sin(angle);
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = s.color; ctx.fill();
+  });
+
+  const labelR = maxR + 36;
+  scores.forEach((s, i) => {
+    const angle = startAngle + i * angleStep;
+    const x = cx + labelR * Math.cos(angle); const y = cy + labelR * Math.sin(angle);
+    ctx.fillStyle = s.color; ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(s.num || s.id + 'ch', x, y);
+  });
+}
+
+function backToList() {
+  document.getElementById('adminList').style.display = '';
+  document.getElementById('adminDetail').classList.remove('active');
+}
+
+// ============================================================
+// EXPORT CSV
+// ============================================================
+function exportCSV() {
+  const records = getRecords();
+  if (records.length === 0) { alert('データがありません'); return; }
+
+  const headers = ['名前', '日付', '第1', '第2', '第3', '第4', '第5', '第6', '第7', '平均'];
+  const rows = records.map(r => {
+    const scores = r.scores.map(s => s.score);
+    const avg = Math.round(scores.reduce((a,b) => a+b, 0) / scores.length);
+    return [r.name, new Date(r.date).toLocaleDateString('ja-JP'), ...scores, avg];
+  });
+
+  const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `チャクラ診断_${new Date().toLocaleDateString('ja-JP')}.csv`;
+  a.click();
+}
+
+// ============================================================
+// PASSWORD PROTECTION
+// ============================================================
+const PW_HASH = '94eb606bcce1458eafccb59586a586feb93d46804fcd54d3098947c4312d5b31';
+const PW_SESSION_KEY = 'chakra_admin_auth';
+
+async function hashString(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+async function checkPassword() {
+  const val = document.getElementById('pwInput').value;
+  const hashed = await hashString(val);
+  if (hashed === PW_HASH) {
+    sessionStorage.setItem(PW_SESSION_KEY, '1');
+    document.getElementById('pwOverlay').classList.add('hidden');
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwError').textContent = '';
+    showPage('admin');
+  } else {
+    document.getElementById('pwError').textContent = 'パスワードが違います';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwInput').focus();
+  }
+}
+
+function requirePassword() {
+  if (sessionStorage.getItem(PW_SESSION_KEY) === '1') {
+    showPage('admin');
+  } else {
+    document.getElementById('pwOverlay').classList.remove('hidden');
+    setTimeout(() => document.getElementById('pwInput').focus(), 100);
+  }
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(page + 'Page').classList.add('active');
+  document.querySelectorAll('.tab-btn')[['diagnosis','result','admin'].indexOf(page)]?.classList.add('active');
+
+  if (page === 'admin') {
+    backToList();
+    renderAdmin();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+buildChecklist();
+</script>
+</body>
+</html>
