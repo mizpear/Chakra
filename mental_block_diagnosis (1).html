@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>潜在意識ブロック診断</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+JP:wght@200;300;400&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d14; --surface: #14141f; --surface2: #1c1c2e;
+    --text: #e8e4f0; --text2: #9990b8; --accent: #7ab8a0;
+    --border: rgba(122,184,160,0.2); --border2: rgba(122,184,160,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; overflow-x: hidden; font-weight: 300;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(122,184,160,0.07) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(122,160,212,0.06) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  /* HEADER */
+  header {
+    position: relative; z-index: 10;
+    padding: 48px 24px 32px; text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 12px; letter-spacing: 5px; color: var(--accent);
+    margin-bottom: 16px; font-style: italic;
+  }
+  h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(22px, 5vw, 38px); font-weight: 200;
+    letter-spacing: 6px; color: var(--text);
+    line-height: 1.4; margin-bottom: 12px;
+  }
+  .subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px; color: var(--text2);
+    letter-spacing: 2px; font-style: italic;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex; justify-content: center; gap: 4px;
+    padding: 20px 24px 0; position: relative; z-index: 10; flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 10px 20px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text2); cursor: pointer;
+    font-size: 12px; letter-spacing: 3px;
+    font-family: 'Noto Sans JP', sans-serif; font-weight: 300;
+    transition: all .2s;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: rgba(122,184,160,0.2); color: var(--text); border-color: var(--accent);
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 32px 24px 80px; max-width: 820px; margin: 0 auto; position: relative; z-index: 1; }
+  .page.active { display: block; }
+
+  /* NAME */
+  .name-section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .name-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px; color: var(--text2); letter-spacing: 3px; font-style: italic; white-space: nowrap;
+  }
+  .name-input {
+    flex: 1; min-width: 200px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 16px; color: var(--text);
+    font-size: 16px; font-family: 'Noto Serif JP', serif; font-weight: 300;
+    outline: none; transition: border-color .2s;
+  }
+  .name-input:focus { border-color: var(--accent); }
+
+  /* SCALE LEGEND */
+  .scale-legend {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px 24px; margin-bottom: 28px;
+  }
+  .scale-legend-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px; color: var(--text2); margin-bottom: 14px;
+    letter-spacing: 2px; font-style: italic;
+  }
+  .scale-items { display: flex; gap: 8px; flex-wrap: wrap; }
+  .scale-item { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 56px; }
+  .scale-item-num {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid; display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif; font-size: 16px;
+  }
+  .scale-item-txt { font-size: 9px; color: var(--text2); text-align: center; line-height: 1.4; letter-spacing: 0.5px; }
+
+  /* BLOCK SECTIONS */
+  .block-section {
+    background: var(--surface); border-radius: 12px;
+    border: 1px solid var(--border); margin-bottom: 20px; overflow: hidden;
+  }
+  .block-header {
+    display: flex; align-items: center; gap: 14px; padding: 20px 24px;
+    border-bottom: 1px solid var(--border2);
+  }
+  .block-line { width: 3px; height: 36px; border-radius: 2px; flex-shrink: 0; }
+  .block-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px; color: var(--text2); letter-spacing: 2px; width: 24px;
+  }
+  .block-name {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 16px; font-weight: 300; letter-spacing: 3px;
+  }
+  .block-name-en {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px; color: var(--text2); letter-spacing: 2px; font-style: italic; margin-top: 2px;
+  }
+  .block-avg-badge {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px; color: var(--text2); letter-spacing: 1px; margin-left: auto; white-space: nowrap;
+  }
+  .block-items { padding: 8px 24px 20px; }
+
+  /* RATING ROW */
+  .rating-row { padding: 16px 0; border-bottom: 1px solid var(--border2); }
+  .rating-row:last-child { border-bottom: none; }
+  .rating-text { font-size: 13px; color: var(--text2); margin-bottom: 12px; line-height: 1.7; letter-spacing: 0.5px; }
+  .rating-buttons { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .rating-btn {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface2);
+    cursor: pointer; font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; font-weight: 400;
+    transition: all .2s; flex-shrink: 0; color: var(--text2);
+  }
+  .rating-btn:hover { border-color: var(--accent); color: var(--text); transform: scale(1.08); }
+  .rating-btn.selected { color: #fff; border-color: transparent; transform: scale(1.1); }
+  .rating-selected-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px; color: var(--accent); margin-left: 4px;
+    font-style: italic; letter-spacing: 1px;
+  }
+
+  /* SUBMIT */
+  .submit-wrap { text-align: center; margin-top: 40px; }
+  .btn-primary {
+    background: none; border: 1px solid var(--accent);
+    color: var(--accent); padding: 16px 52px;
+    font-size: 11px; letter-spacing: 5px;
+    font-family: 'Noto Sans JP', sans-serif; font-weight: 300;
+    cursor: pointer; position: relative; overflow: hidden; transition: color .3s;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--accent); transform: translateX(-101%);
+    transition: transform .3s cubic-bezier(0.4,0,0.2,1);
+  }
+  .btn-primary:hover { color: var(--bg); }
+  .btn-primary:hover::before { transform: none; }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  /* RESULT */
+  .result-header { text-align: center; margin-bottom: 40px; }
+  .result-name {
+    font-family: 'Noto Serif JP', serif; font-weight: 200;
+    font-size: 26px; letter-spacing: 5px; margin-bottom: 8px;
+  }
+  .result-date { font-size: 11px; color: var(--text2); letter-spacing: 3px; font-family: 'Cormorant Garamond', serif; font-style: italic; }
+
+  /* RADAR */
+  .radar-container {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 40px 32px; margin-bottom: 32px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .radar-title {
+    font-family: 'Noto Serif JP', serif; font-weight: 200;
+    font-size: 15px; letter-spacing: 4px; margin-bottom: 6px; color: var(--text2);
+  }
+  .radar-note {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px; color: var(--text2); margin-bottom: 24px;
+    font-style: italic; letter-spacing: 1px;
+  }
+  canvas { max-width: 100%; }
+
+  /* SCORE CARDS */
+  .scores-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px; margin-bottom: 32px;
+  }
+  .score-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 22px; position: relative; overflow: hidden;
+  }
+  .score-card-accent { position: absolute; top: 0; left: 0; width: 3px; height: 100%; border-radius: 12px 0 0 12px; }
+  .score-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-left: 12px; }
+  .score-card-num { font-family: 'Cormorant Garamond', serif; font-size: 12px; color: var(--text2); letter-spacing: 2px; }
+  .score-card-name {
+    font-family: 'Noto Serif JP', serif; font-weight: 300;
+    font-size: 14px; letter-spacing: 2px;
+  }
+  .score-num-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 10px; padding-left: 12px; }
+  .score-num { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 300; line-height: 1; }
+  .score-unit { font-size: 11px; color: var(--text2); letter-spacing: 2px; }
+  .score-raw { font-size: 11px; color: var(--text2); letter-spacing: 1px; margin-left: 4px; font-family: 'Cormorant Garamond', serif; font-style: italic; }
+  .score-bar-bg { height: 2px; background: rgba(255,255,255,0.08); margin: 0 0 12px; }
+  .score-bar-fill { height: 100%; transition: width 1.2s cubic-bezier(0.22,1,0.36,1); }
+  .score-level-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-left: 12px; }
+  .score-level-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .score-level-text { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; font-family: 'Cormorant Garamond', serif; }
+  .score-comment { font-size: 12px; color: var(--text2); line-height: 1.7; letter-spacing: 0.5px; padding-left: 12px; }
+
+  /* ADVICE */
+  .advice-section {
+    background: linear-gradient(135deg, rgba(122,184,160,0.06), rgba(122,160,212,0.06));
+    border: 1px solid var(--border); border-radius: 12px; padding: 32px; margin-bottom: 32px;
+    position: relative;
+  }
+  .advice-section::before {
+    content: 'Message'; position: absolute; top: -1px; left: 20px;
+    font-family: 'Cormorant Garamond', serif; font-size: 11px; letter-spacing: 3px;
+    color: var(--text2); background: var(--bg); padding: 0 8px; font-style: italic;
+  }
+  .advice-item { padding: 14px 0; border-bottom: 1px solid var(--border2); }
+  .advice-item:last-child { border-bottom: none; }
+  .advice-tag {
+    display: inline-block; font-family: 'Cormorant Garamond', serif;
+    font-size: 10px; letter-spacing: 3px; color: var(--text2);
+    border: 1px solid var(--border); padding: 2px 10px; margin-bottom: 8px; font-style: italic;
+  }
+  .advice-text { font-size: 13px; color: var(--text2); line-height: 1.8; letter-spacing: 0.5px; }
+
+  /* ACTION BTNS */
+  .action-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .btn-ghost {
+    background: rgba(122,184,160,0.1); border: 1px solid var(--border);
+    color: var(--text2); padding: 12px 28px;
+    font-size: 11px; letter-spacing: 3px;
+    font-family: 'Noto Sans JP', sans-serif; font-weight: 300;
+    cursor: pointer; transition: all .2s;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .save-msg {
+    text-align: center; margin-top: 14px; min-height: 18px;
+    font-family: 'Cormorant Garamond', serif; font-size: 13px; font-style: italic; letter-spacing: 1px;
+  }
+
+  /* PASSWORD */
+  .pw-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(10,10,18,0.95); display: flex; align-items: center; justify-content: center; backdrop-filter: blur(12px); }
+  .pw-overlay.hidden { display: none; }
+  .pw-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 48px 40px; width: 100%; max-width: 380px; text-align: center; }
+  .pw-icon { font-family: 'Cormorant Garamond', serif; font-size: 32px; color: var(--accent); margin-bottom: 16px; font-style: italic; }
+  .pw-title { font-family: 'Noto Serif JP', serif; font-weight: 200; font-size: 22px; letter-spacing: 5px; margin-bottom: 8px; }
+  .pw-sub { font-family: 'Cormorant Garamond', serif; font-size: 13px; color: var(--text2); letter-spacing: 2px; margin-bottom: 32px; font-style: italic; }
+  .pw-input { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; color: var(--text); font-size: 20px; font-family: 'Cormorant Garamond', serif; text-align: center; letter-spacing: 8px; outline: none; transition: border-color .2s; margin-bottom: 16px; }
+  .pw-input:focus { border-color: var(--accent); }
+  .pw-btn { width: 100%; background: none; border: 1px solid var(--accent); color: var(--accent); padding: 14px; font-size: 11px; letter-spacing: 5px; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; position: relative; overflow: hidden; transition: color .3s; }
+  .pw-btn::before { content: ''; position: absolute; inset: 0; background: var(--accent); transform: translateX(-101%); transition: transform .3s cubic-bezier(0.4,0,0.2,1); }
+  .pw-btn:hover { color: var(--bg); }
+  .pw-btn:hover::before { transform: none; }
+  .pw-btn span { position: relative; z-index: 1; }
+  .pw-error { font-family: 'Cormorant Garamond', serif; font-size: 13px; color: #c06060; margin-top: 12px; min-height: 18px; font-style: italic; letter-spacing: 1px; }
+
+  /* ADMIN */
+  .admin-title { font-family: 'Noto Serif JP', serif; font-weight: 200; font-size: 22px; letter-spacing: 5px; margin-bottom: 28px; color: var(--text2); }
+  .admin-empty { color: var(--text2); text-align: center; padding: 60px; font-size: 13px; letter-spacing: 3px; font-family: 'Cormorant Garamond', serif; font-style: italic; }
+  .record-card { background: var(--surface); border: 1px solid var(--border2); border-radius: 10px; padding: 20px; margin-bottom: 10px; cursor: pointer; transition: border-color .2s, transform .2s; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .record-card:hover { border-color: var(--border); transform: translateX(4px); }
+  .record-info { flex: 1; }
+  .record-name { font-family: 'Noto Serif JP', serif; font-weight: 300; font-size: 16px; letter-spacing: 2px; margin-bottom: 4px; }
+  .record-date { font-family: 'Cormorant Garamond', serif; font-size: 12px; color: var(--text2); letter-spacing: 1px; font-style: italic; }
+  .mini-bars { display: flex; gap: 3px; align-items: flex-end; height: 36px; }
+  .mini-bar { width: 18px; border-radius: 2px 2px 0 0; opacity: 0.8; }
+  .btn-delete { background: none; border: 1px solid rgba(192,96,96,0.2); color: rgba(192,96,96,0.5); padding: 6px 14px; font-size: 11px; letter-spacing: 2px; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: all .2s; }
+  .btn-delete:hover { border-color: #c06060; color: #c06060; }
+  .admin-actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+  .btn-export { background: rgba(122,184,160,0.1); border: 1px solid rgba(122,184,160,0.3); color: #7ab8a0; padding: 12px 28px; font-size: 11px; letter-spacing: 3px; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; transition: all .2s; }
+  .btn-export:hover { background: rgba(122,184,160,0.2); }
+  .btn-clear { background: rgba(192,96,96,0.08); border: 1px solid rgba(192,96,96,0.2); color: rgba(192,96,96,0.5); padding: 12px 28px; font-size: 11px; letter-spacing: 3px; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; transition: all .2s; }
+  .btn-clear:hover { border-color: #c06060; color: #c06060; }
+  .admin-detail { display: none; }
+  .admin-detail.active { display: block; }
+  .btn-back { background: none; border: 1px solid var(--border); color: var(--text2); padding: 8px 20px; font-size: 11px; letter-spacing: 3px; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; margin-bottom: 28px; transition: all .2s; }
+  .btn-back:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 600px) {
+    .tabs { padding: 16px 16px 0; }
+    .tab-btn { padding: 8px 14px; font-size: 11px; letter-spacing: 2px; }
+    .page { padding: 24px 16px 60px; }
+    .scores-grid { grid-template-columns: 1fr; }
+    .rating-btn { width: 38px; height: 38px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PASSWORD -->
+<div class="pw-overlay hidden" id="pwOverlay">
+  <div class="pw-box">
+    <div class="pw-icon">Admin</div>
+    <div class="pw-title">管理パネル</div>
+    <div class="pw-sub">アクセスにはパスワードが必要です</div>
+    <input class="pw-input" id="pwInput" type="password" placeholder="· · · · · · · ·"
+      onkeydown="if(event.key==='Enter') checkPassword()">
+    <button class="pw-btn" onclick="checkPassword()"><span>ログイン</span></button>
+    <div class="pw-error" id="pwError"></div>
+  </div>
+</div>
+
+<header>
+  <div class="header-label">Self Understanding — Subconscious Block</div>
+  <h1>潜在意識ブロック診断</h1>
+  <p class="subtitle">5つのブロックから、あなたの潜在意識の制限を読み解く</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="showPage('diagnosis')">診断する</button>
+  <button class="tab-btn" onclick="showPage('result')" id="resultTab" style="display:none">結果を見る</button>
+  <button class="tab-btn" onclick="requirePassword()">管理パネル</button>
+</nav>
+
+<!-- DIAGNOSIS -->
+<div class="page active" id="diagnosisPage">
+  <div class="name-section">
+    <div class="name-label">Name</div>
+    <input class="name-input" id="nameInput" type="text" placeholder="お名前（ニックネーム可）">
+  </div>
+  <div class="scale-legend">
+    <div class="scale-legend-title">各項目を 0〜5 で評価してください</div>
+    <div class="scale-items">
+      <div class="scale-item"><div class="scale-item-num" style="border-color:#4a7a5a;color:#4a7a5a">0</div><div class="scale-item-txt">全く<br>ない</div></div>
+      <div class="scale-item"><div class="scale-item-num" style="border-color:#5a8a6a;color:#5a8a6a">1</div><div class="scale-item-txt">ほぼ<br>ない</div></div>
+      <div class="scale-item"><div class="scale-item-num" style="border-color:#a09040;color:#a09040">2</div><div class="scale-item-txt">少し<br>ある</div></div>
+      <div class="scale-item"><div class="scale-item-num" style="border-color:#c07840;color:#c07840">3</div><div class="scale-item-txt">ときどき<br>ある</div></div>
+      <div class="scale-item"><div class="scale-item-num" style="border-color:#c05840;color:#c05840">4</div><div class="scale-item-txt">よく<br>ある</div></div>
+      <div class="scale-item"><div class="scale-item-num" style="border-color:#d04030;color:#d04030">5</div><div class="scale-item-txt">強く<br>当てはまる</div></div>
+    </div>
+  </div>
+  <div id="checklistContainer"></div>
+  <div class="submit-wrap">
+    <button class="btn-primary" onclick="submitDiagnosis()"><span>診断結果を見る</span></button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="page" id="resultPage">
+  <div class="result-header">
+    <div class="result-name" id="resultName"></div>
+    <div class="result-date" id="resultDate"></div>
+  </div>
+  <div class="radar-container">
+    <div class="radar-title">潜在意識ブロックレーダーチャート</div>
+    <div class="radar-note">スコアが高い — そのブロックが強く出ているサイン　／　低い — 解放されている</div>
+    <canvas id="radarCanvas" width="460" height="460"></canvas>
+  </div>
+  <div class="scores-grid" id="scoresGrid"></div>
+  <div class="advice-section" id="adviceSection"></div>
+  <div class="action-row">
+    <button class="btn-ghost" onclick="saveResult()">結果を保存する</button>
+    <button class="btn-ghost" onclick="showPage('diagnosis')">もう一度診断する</button>
+  </div>
+  <div class="save-msg" id="saveMsg"></div>
+</div>
+
+<!-- ADMIN -->
+<div class="page" id="adminPage">
+  <div id="adminList">
+    <div class="admin-title">診断結果一覧</div>
+    <div id="recordsList"></div>
+    <div class="admin-actions">
+      <button class="btn-export" onclick="exportCSV()">CSV エクスポート</button>
+      <button class="btn-clear" onclick="clearAll()">全データ削除</button>
+    </div>
+  </div>
+  <div id="adminDetail" class="admin-detail">
+    <button class="btn-back" onclick="backToList()">← 一覧に戻る</button>
+    <div id="adminDetailContent"></div>
+  </div>
+</div>
+
+<script>
+const BLOCKS = [
+  {
+    id: 1, name: '自己価値ブロック', nameEn: 'Self-Worth', color: '#b87898',
+    positive: '自己肯定・存在価値の回復',
+    items: [
+      '何か結果を出していない自分には価値がないと感じることがある',
+      '褒められても「そんなことない」と素直に受け取れない',
+      '失敗すると、やっぱりダメだと思ってしまう',
+      '人より劣っているところに意識が向きやすい',
+      '頑張っていないと不安になりやすい',
+    ]
+  },
+  {
+    id: 2, name: '豊かさブロック', nameEn: 'Abundance', color: '#a89848',
+    positive: '受け取る力・豊かさへの許可',
+    items: [
+      'お金や物を受け取ると、申し訳ない気持ちになる',
+      '休んでしまうと罪悪感を感じやすい',
+      '順調な時ほど、逆に何か悪いことが起きそうで不安になる',
+      '欲しいものがあっても、自分にはもったいないと感じやすい',
+      'お金の不安を感じやすい',
+    ]
+  },
+  {
+    id: 3, name: '人間関係ブロック', nameEn: 'Relationship', color: '#7ab8a0',
+    positive: '自己開示・安全なつながり',
+    items: [
+      '本音を言うと嫌われそうで、つい相手に合わせてしまう',
+      '断ったりお願いしたりすることに強い苦手意識がある',
+      '相手の反応が少し冷たいだけで、不安になりやすい',
+      '愛されたい気持ちは強いのに、近づきすぎると怖くなる',
+      '人間関係で無理をして、あとから一人で疲れてしまうことが多い',
+    ]
+  },
+  {
+    id: 4, name: '自己表現ブロック', nameEn: 'Expression', color: '#7888a8',
+    positive: '創造・発信・行動への解放',
+    items: [
+      'やりたいことがあっても、考えすぎてなかなか動けない',
+      '完璧にできないなら出さないほうがいいと思ってしまう',
+      '人に見られる場面や発信の前になると強い抵抗が出る',
+      '何かを学ぶことはずっとしているけど、それをなかなかアウトプットできない',
+      '失敗するくらいなら最初からやらないほうが楽だと感じることがある',
+    ]
+  },
+  {
+    id: 5, name: '感情ブロック', nameEn: 'Emotion', color: '#8a78b8',
+    positive: '感情の解放・受容・表現',
+    items: [
+      '本当はつらいのに「大丈夫」と言って気持ちを飲み込むことが多い',
+      '何を感じているのか自分でもよくわからなくなることがある',
+      '怒りや悲しみを出すことに強い抵抗がある',
+      '感情がたまると、ある時急に爆発することがある',
+      '弱音を吐いたり人に頼ったりするのが苦手である',
+    ]
+  }
+];
+
+const SCALE_COLORS = ['#4a7a5a','#5a8a6a','#a09040','#c07840','#c05840','#d04030'];
+const SCALE_LABELS = ['全く当てはまらない','ほぼない','少しある','ときどきある','よくある','強く当てはまる'];
+const STORAGE_KEY = 'subconscious_block_results_v1';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzvCBZ0PJa0vRG1Mz0-r0hmH2xtRozAkNljqUR4GBMuSJbjsEWIJu9GUdnvkzpiLhN-qw/exec';
+
+function getRecords() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); } catch { return []; } }
+function saveRecord(r) { const rs=getRecords(); rs.unshift(r); localStorage.setItem(STORAGE_KEY,JSON.stringify(rs)); }
+function deleteRecord(id) { localStorage.setItem(STORAGE_KEY,JSON.stringify(getRecords().filter(r=>r.id!==id))); }
+
+const ratings = {};
+BLOCKS.forEach(b => { ratings[b.id] = new Array(b.items.length).fill(null); });
+
+function buildChecklist() {
+  document.getElementById('checklistContainer').innerHTML = BLOCKS.map((b, bi) => `
+    <div class="block-section">
+      <div class="block-header">
+        <div class="block-line" style="background:${b.color}"></div>
+        <div class="block-num">${String(bi+1).padStart(2,'0')}</div>
+        <div>
+          <div class="block-name">${b.name}</div>
+          <div class="block-name-en">${b.nameEn}</div>
+        </div>
+        <div class="block-avg-badge" id="badge_${b.id}">—</div>
+      </div>
+      <div class="block-items">
+        ${b.items.map((item, i) => `
+          <div class="rating-row">
+            <div class="rating-text">${item}</div>
+            <div class="rating-buttons">
+              ${[0,1,2,3,4,5].map(v => `
+                <button class="rating-btn" id="rbtn_${b.id}_${i}_${v}"
+                  onclick="setRating(${b.id},${i},${v})"
+                  style="color:${SCALE_COLORS[v]}"
+                  title="${SCALE_LABELS[v]}">${v}</button>
+              `).join('')}
+              <span class="rating-selected-label" id="rnote_${b.id}_${i}"></span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function setRating(bId, idx, value) {
+  ratings[bId][idx] = value;
+  for (let v=0; v<=5; v++) {
+    const btn = document.getElementById(`rbtn_${bId}_${idx}_${v}`);
+    if (v===value) {
+      btn.classList.add('selected');
+      btn.style.background = SCALE_COLORS[v];
+      btn.style.borderColor = SCALE_COLORS[v];
+      btn.style.color = '#fff';
+    } else {
+      btn.classList.remove('selected');
+      btn.style.background = '';
+      btn.style.borderColor = '';
+      btn.style.color = SCALE_COLORS[v];
+    }
+  }
+  document.getElementById(`rnote_${bId}_${idx}`).textContent = SCALE_LABELS[value];
+  updateBadge(bId);
+}
+
+function updateBadge(bId) {
+  const vals = ratings[bId].filter(v => v !== null);
+  document.getElementById(`badge_${bId}`).textContent =
+    vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)+' avg' : '—';
+}
+
+// スコア：高い = ブロックが強い
+function calcScores() {
+  return BLOCKS.map(b => {
+    const vals = ratings[b.id].filter(v => v !== null);
+    const total = vals.reduce((a,c) => a+c, 0);
+    const maxP = vals.length * 5;
+    const score = maxP > 0 ? Math.round((total / maxP) * 100) : 0;
+    const rawAvg = vals.length ? (total/vals.length).toFixed(1) : '-';
+    return { ...b, score, rawAvg };
+  });
+}
+
+function getLevel(score) {
+  if (score >= 80) return { label:'Very Strong', color:'#d04030' };
+  if (score >= 60) return { label:'Strong', color:'#c05840' };
+  if (score >= 40) return { label:'Moderate', color:'#c07840' };
+  if (score >= 20) return { label:'Mild', color:'#a09040' };
+  return { label:'Released', color:'#68a878' };
+}
+function getComment(score) {
+  if (score >= 80) return '今、このブロックが非常に強く出ています。インナーチャイルドや深い癒しのアプローチをお勧めします。';
+  if (score >= 60) return 'このブロックが頻繁に出ているサインです。書き出しワークや感情の観察から始めてみましょう。';
+  if (score >= 40) return '少しこのブロックが出やすくなっています。意識的に内観する時間を作ってみてください。';
+  if (score >= 20) return 'わずかにこのブロックが顔を出すことがあります。引き続き自分を観察してみてください。';
+  return 'このブロックは今よく解放されています。この状態を大切に保ちましょう。';
+}
+
+let currentScores = null;
+
+function submitDiagnosis() {
+  const name = document.getElementById('nameInput').value.trim() || '匿名';
+  currentScores = calcScores();
+  document.getElementById('resultName').textContent = name;
+  document.getElementById('resultDate').textContent =
+    new Date().toLocaleDateString('ja-JP', {year:'numeric',month:'long',day:'numeric'});
+  setTimeout(() => drawRadarOnCanvas(document.getElementById('radarCanvas'), currentScores), 100);
+  renderScoreCards(currentScores);
+  renderAdvice(currentScores, name);
+  document.getElementById('resultTab').style.display = '';
+  showPage('result');
+}
+
+function drawRadarOnCanvas(canvas, scores) {
+  const ctx = canvas.getContext('2d');
+  const cx = canvas.width/2, cy = canvas.height/2;
+  const maxR = Math.min(canvas.width, canvas.height) * 0.35;
+  const n = scores.length, step = (Math.PI*2)/n, start = -Math.PI/2;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const drawGrid = () => {
+    [20,40,60,80,100].forEach(p => {
+      const r = maxR*p/100; ctx.beginPath();
+      for(let i=0;i<n;i++){const a=start+i*step;i===0?ctx.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}
+      ctx.closePath(); ctx.strokeStyle='rgba(122,184,160,0.12)'; ctx.lineWidth=1; ctx.stroke();
+    });
+    for(let i=0;i<n;i++){
+      const a=start+i*step;
+      ctx.beginPath(); ctx.moveTo(cx,cy);
+      ctx.lineTo(cx+maxR*Math.cos(a),cy+maxR*Math.sin(a));
+      ctx.strokeStyle='rgba(122,184,160,0.08)'; ctx.lineWidth=1; ctx.stroke();
+    }
+  };
+
+  let prog = 0;
+  const anim = () => {
+    prog = Math.min(1, prog+0.05);
+    ctx.clearRect(0,0,canvas.width,canvas.height); drawGrid();
+    ctx.beginPath();
+    scores.forEach((s,i) => {
+      const a=start+i*step, r=maxR*(s.score/100)*prog;
+      i===0?ctx.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));
+    });
+    ctx.closePath();
+    const g = ctx.createRadialGradient(cx,cy,0,cx,cy,maxR);
+    g.addColorStop(0,'rgba(122,184,160,0.25)');
+    g.addColorStop(1,'rgba(122,160,212,0.1)');
+    ctx.fillStyle=g; ctx.fill();
+    ctx.strokeStyle='rgba(122,184,160,0.5)'; ctx.lineWidth=1.5; ctx.stroke();
+
+    scores.forEach((s,i) => {
+      const a=start+i*step, r=maxR*(s.score/100)*prog;
+      ctx.beginPath(); ctx.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),4,0,Math.PI*2);
+      ctx.fillStyle=s.color; ctx.fill();
+    });
+
+    const labelR = maxR + 52;
+    scores.forEach((s,i) => {
+      const a=start+i*step;
+      ctx.fillStyle='rgba(153,144,184,0.85)';
+      ctx.font='9px "Noto Sans JP"';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(s.nameEn.toUpperCase(), cx+labelR*Math.cos(a), cy+labelR*Math.sin(a));
+    });
+
+    if(prog<1) requestAnimationFrame(anim);
+  };
+  anim();
+}
+
+function renderScoreCards(scores) {
+  document.getElementById('scoresGrid').innerHTML = scores.map((s,i) => {
+    const lv = getLevel(s.score);
+    return `<div class="score-card">
+      <div class="score-card-accent" style="background:${s.color}"></div>
+      <div class="score-card-header">
+        <div class="score-card-num">${String(i+1).padStart(2,'0')}</div>
+        <div class="score-card-name">${s.name}</div>
+      </div>
+      <div class="score-num-row">
+        <div class="score-num" style="color:${s.color}">${s.score}</div>
+        <div class="score-unit">pt</div>
+        <div class="score-raw">avg ${s.rawAvg} / 5</div>
+      </div>
+      <div class="score-bar-bg"><div class="score-bar-fill" style="width:${s.score}%;background:${s.color}"></div></div>
+      <div class="score-level-row">
+        <div class="score-level-dot" style="background:${lv.color}"></div>
+        <div class="score-level-text" style="color:${lv.color}">${lv.label}</div>
+      </div>
+      <div class="score-comment">${getComment(s.score)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAdvice(scores, name) {
+  const sorted = [...scores].sort((a,b) => b.score-a.score);
+  const strongest = sorted.slice(0,2);
+  const released = sorted.slice(-1)[0];
+  const avg = Math.round(scores.reduce((a,s)=>a+s.score,0)/scores.length);
+  document.getElementById('adviceSection').innerHTML = `
+    <div class="advice-item">
+      <div class="advice-tag">Overall</div>
+      <div class="advice-text">${name} さんの平均ブロックスコアは <strong>${avg} pt</strong> です。</div>
+    </div>
+    ${strongest.map(s=>`<div class="advice-item">
+      <div class="advice-tag">Focus</div>
+      <div class="advice-text"><span style="color:${s.color}">${s.name}</span>（${s.score} pt）— 今、このブロックが強く出ているサインです。統合のテーマ「${s.positive}」を意識してみましょう。</div>
+    </div>`).join('')}
+    <div class="advice-item">
+      <div class="advice-tag">Strength</div>
+      <div class="advice-text"><span style="color:${released.color}">${released.name}</span>（${released.score} pt）— このブロックは今よく解放されています。ここを土台にしていきましょう。</div>
+    </div>
+  `;
+}
+
+async function saveResult() {
+  if (!currentScores) return;
+  const name = document.getElementById('nameInput').value.trim() || '匿名';
+  const record = {
+    id: Date.now(), name, date: new Date().toISOString(),
+    scores: currentScores.map(s=>({id:s.id,name:s.name,color:s.color,score:s.score,rawAvg:s.rawAvg}))
+  };
+  saveRecord(record);
+  const msg = document.getElementById('saveMsg');
+  msg.style.color='var(--text2)'; msg.textContent='Saving...';
+  try {
+    await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,type:'subconscious_block',scores:record.scores})});
+    msg.style.color='#7ab8a0'; msg.textContent='Saved — スプレッドシートに記録されました';
+  } catch { msg.style.color='#a89848'; msg.textContent='ローカルに保存しました'; }
+  setTimeout(()=>msg.textContent='',4000);
+}
+
+function renderAdmin() {
+  const records=getRecords(), list=document.getElementById('recordsList');
+  if (!records.length) { list.innerHTML='<div class="admin-empty">No records yet</div>'; return; }
+  list.innerHTML = records.map(r => {
+    const avg=Math.round(r.scores.reduce((a,s)=>a+s.score,0)/r.scores.length);
+    const d=new Date(r.date).toLocaleDateString('ja-JP',{year:'numeric',month:'short',day:'numeric'});
+    const bars=r.scores.map(s=>`<div class="mini-bar" style="height:${s.score*0.33}px;background:${s.color}" title="${s.name}:${s.score}pt"></div>`).join('');
+    return `<div class="record-card" onclick="showAdminDetail(${r.id})">
+      <div class="record-info"><div class="record-name">${r.name}</div><div class="record-date">${d} — avg ${avg} pt</div></div>
+      <div class="mini-bars">${bars}</div>
+      <button class="btn-delete" onclick="event.stopPropagation();deleteAndRefresh(${r.id})">削除</button>
+    </div>`;
+  }).join('');
+}
+
+function deleteAndRefresh(id){if(!confirm('削除しますか？'))return;deleteRecord(id);renderAdmin();}
+function clearAll(){if(!confirm('全データを削除しますか？'))return;localStorage.removeItem(STORAGE_KEY);renderAdmin();}
+
+function showAdminDetail(id){
+  const r=getRecords().find(x=>x.id===id); if(!r)return;
+  const d=new Date(r.date).toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('adminDetailContent').innerHTML=`
+    <div class="result-header"><div class="result-name">${r.name}</div><div class="result-date">${d}</div></div>
+    <div class="radar-container"><div class="radar-title">潜在意識ブロック</div><canvas id="adminRadar" width="460" height="460"></canvas></div>
+    <div class="scores-grid">${r.scores.map((s,i)=>{const lv=getLevel(s.score);return`<div class="score-card"><div class="score-card-accent" style="background:${s.color}"></div><div class="score-card-header"><div class="score-card-num">${String(i+1).padStart(2,'0')}</div><div class="score-card-name">${s.name}</div></div><div class="score-num-row"><div class="score-num" style="color:${s.color}">${s.score}</div><div class="score-unit">pt</div></div><div class="score-bar-bg"><div class="score-bar-fill" style="width:${s.score}%;background:${s.color}"></div></div><div class="score-level-row"><div class="score-level-dot" style="background:${lv.color}"></div><div class="score-level-text" style="color:${lv.color}">${lv.label}</div></div></div>`;}).join('')}</div>
+  `;
+  document.getElementById('adminList').style.display='none';
+  document.getElementById('adminDetail').classList.add('active');
+  setTimeout(()=>drawRadarOnCanvas(document.getElementById('adminRadar'),r.scores),100);
+}
+
+function backToList(){document.getElementById('adminList').style.display='';document.getElementById('adminDetail').classList.remove('active');}
+
+function exportCSV(){
+  const rs=getRecords();if(!rs.length){alert('No data');return;}
+  const h=['名前','日付',...BLOCKS.map(b=>b.name),'平均'];
+  const rows=rs.map(r=>{const sc=r.scores.map(s=>s.score);return[r.name,new Date(r.date).toLocaleDateString('ja-JP'),...sc,Math.round(sc.reduce((a,b)=>a+b,0)/sc.length)];});
+  const csv=[h,...rows].map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download=`subconscious_block_${new Date().toLocaleDateString('ja-JP')}.csv`;a.click();
+}
+
+const PW_HASH='94eb606bcce1458eafccb59586a586feb93d46804fcd54d3098947c4312d5b31';
+async function hashStr(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function checkPassword(){
+  const v=document.getElementById('pwInput').value;
+  if((await hashStr(v))===PW_HASH){
+    sessionStorage.setItem('mental_auth','1');
+    document.getElementById('pwOverlay').classList.add('hidden');
+    document.getElementById('pwInput').value='';
+    document.getElementById('pwError').textContent='';
+    showPage('admin');
+  } else {
+    document.getElementById('pwError').textContent='パスワードが違います';
+    document.getElementById('pwInput').value='';
+    document.getElementById('pwInput').focus();
+  }
+}
+function requirePassword(){
+  if(sessionStorage.getItem('mental_auth')==='1'){showPage('admin');}
+  else{document.getElementById('pwOverlay').classList.remove('hidden');setTimeout(()=>document.getElementById('pwInput').focus(),100);}
+}
+
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(page+'Page').classList.add('active');
+  ['diagnosis','result','admin'].forEach((p,i)=>{if(p===page)document.querySelectorAll('.tab-btn')[i]?.classList.add('active');});
+  if(page==='admin'){backToList();renderAdmin();}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+buildChecklist();
+</script>
+</body>
+</html>
